@@ -2,18 +2,20 @@ import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
-
-import { Observable, Subject, takeUntil, filter, distinctUntilChanged, pairwise } from 'rxjs';
+import { Observable, Subject, takeUntil, timer, tap, switchMap } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
 
 import { ProductFormModel } from '../../models/product-form.model';
 import { selectLoading, selectProductsError, selectProductById } from '../../store/products.selectors';
 import * as ProductsActions from '../../store/products.actions';
+import { Product } from '../../models/product.model';
+import { DateValidators } from '../../validators/date.validator';
 
 import { TEXTS } from 'src/app/core/config/texts';
-import { Product } from '../../models/product.model';
-import { ProductsService } from '../../services/product.service';
+import { TIMING_CONFIG } from 'src/app/constants/timing.constants';
+import { VALIDATOR_CONFIG } from 'src/app/constants/validator.constants';
+import { ModalService } from 'src/app/core/services/modal.service';
 
 @Component({
   selector: 'app-product-form',
@@ -25,15 +27,12 @@ export class ProductFormComponent implements OnInit, OnDestroy {
   productForm!: FormGroup<ProductFormModel>;
   loading$!: Observable<boolean>;
   error$!: Observable<any>;
+  modal$ = this.modalService.modal$;
 
   texts = TEXTS;
   isEditMode = false;
-  showSuccessModal = false;
-  showErrorModal = false;
-  errorMessage = '';
   productId: string | null = null;
   private destroy$ = new Subject<void>();
-  private operationSuccess = false;
 
   constructor(
     private fb: FormBuilder,
@@ -42,32 +41,31 @@ export class ProductFormComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private actions$: Actions,
-    private productsService: ProductsService,
-    private cdr: ChangeDetectorRef
+    private modalService: ModalService
   ) {
      this.productForm = this.fb.group<ProductFormModel>({
       id: this.fb.control('', {
         nonNullable: true,
         validators: [
           Validators.required,
-          Validators.minLength(3),
-          Validators.maxLength(10)
+          Validators.minLength(VALIDATOR_CONFIG.ID_MIN_LENGTH),
+          Validators.maxLength(VALIDATOR_CONFIG.ID_MAX_LENGTH)
         ]
       }),
       name: this.fb.control('', {
         nonNullable: true,
         validators: [
           Validators.required,
-          Validators.minLength(5),
-          Validators.maxLength(100)
+          Validators.minLength(VALIDATOR_CONFIG.NAME_MIN_LENGTH),
+          Validators.maxLength(VALIDATOR_CONFIG.NAME_MAX_LENGTH)
         ]
       }),
       description: this.fb.control('', {
         nonNullable: true,
         validators: [
           Validators.required,
-          Validators.minLength(10),
-          Validators.maxLength(200)
+          Validators.minLength(VALIDATOR_CONFIG.DESCRIPTION_MIN_LENGTH),
+          Validators.maxLength(VALIDATOR_CONFIG.DESCRIPTION_MAX_LENGTH)
         ]
       }),
       logo: this.fb.control('', {
@@ -76,13 +74,13 @@ export class ProductFormComponent implements OnInit, OnDestroy {
       }),
       releaseDate: this.fb.control('', {
         nonNullable: true,
-        validators: [Validators.required, this.releaseDateValidator()]
+        validators: [Validators.required, DateValidators.futureOrToday()]
       }),
       revisionDate: this.fb.control('', {
         nonNullable: true,
         validators: [Validators.required]
       })
-    }, { validators: [this.revisionDateValidator()] });
+    }, { validators: [DateValidators.exactlyOneYearAfter('releaseDate', 'revisionDate')] });
   }
 
   ngOnInit(): void {
@@ -110,16 +108,12 @@ export class ProductFormComponent implements OnInit, OnDestroy {
     this.actions$.pipe(
       ofType(ProductsActions.createProductSuccess, ProductsActions.updateProductSuccess),
       takeUntil(this.destroy$)
-    ).subscribe(() => {
-      setTimeout(() => {
-        this.showSuccessModal = true;
-        this.cdr.detectChanges();
-        setTimeout(() => {
-          this.showSuccessModal = false;
-          this.router.navigate(['/']);
-        }, 3000);
-      }, 300);
-    });
+    ).subscribe(() => this.successHandler());
+  }
+
+  private successHandler(): void {
+    this.modalService.showSuccess(this.texts.modals.success.changesSaved);
+    timer(TIMING_CONFIG.MODAL_DELAY_MS).subscribe(() =>  this.router.navigate(['/']));
   }
 
   listenToErrors(): void {
@@ -130,17 +124,20 @@ export class ProductFormComponent implements OnInit, OnDestroy {
         ProductsActions.loadProductsFailure
       ),
       takeUntil(this.destroy$)
-    ).subscribe((action: any) => {
-      this.errorMessage = action.error?.message || this.texts.modals.error.generic;
-      this.showErrorModal = true;
-      setTimeout(() => {
-        this.showErrorModal = false;
-      }, 3000);
-    });
+    ).subscribe((action: any) => this.errorHandler(action));
+  }
+
+  private errorHandler(action: any): void {
+    const message = action.error?.code === 'DUPLICATE_ID' 
+      ? this.texts.modals.error.productExists
+      : action.error?.message || this.texts.modals.error.generic;
+    this.modalService.showError(message);
   }
 
   loadProduct(id: string): void {
-    this.store.select(selectProductById(id)).subscribe({
+    this.store.select(selectProductById(id))
+    .pipe(takeUntil(this.destroy$))
+    .subscribe({
       next: (product) => {
         if (product) {
           this.productForm.patchValue(product);
@@ -160,24 +157,7 @@ export class ProductFormComponent implements OnInit, OnDestroy {
     if (this.isEditMode) {
       this.store.dispatch(ProductsActions.updateProduct({ product }));
     } else {
-      this.productsService.verifyProductExists(product.id).subscribe({
-        next: (exists) => {
-          if (exists) {
-            this.errorMessage = this.texts.modals.error.productExists;
-            this.showErrorModal = true;
-            setTimeout(() => {
-              this.showErrorModal = false;
-            }, 3000);
-          } else {
-            this.store.dispatch(ProductsActions.createProduct({ product }));
-            this.onReset();
-          }
-        },
-        error: () => {
-          this.store.dispatch(ProductsActions.createProduct({ product }));
-          this.onReset();
-        }
-      });
+      this.store.dispatch(ProductsActions.verifyAndCreateProduct({ product }));
     }
   }
 
@@ -187,52 +167,6 @@ export class ProductFormComponent implements OnInit, OnDestroy {
 
   onGoBack() {
     this.location.back();
-  }
-
-  private releaseDateValidator(): ValidatorFn {
-    return (control: AbstractControl) => {
-      if (!control.value) return null;
-
-      const input = control.value as string; 
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, '0'); 
-      const dd = String(today.getDate()).padStart(2, '0');
-
-      const todayStr = `${yyyy}-${mm}-${dd}`;
-
-      return input >= todayStr ? null : { invalidReleaseDate: true };
-    };
-  }
-
-  private revisionDateValidator(): ValidatorFn {
-    return (group: AbstractControl) => {
-      const releaseControl = group.get('releaseDate');
-      const revisionControl = group.get('revisionDate');
-
-      if (!releaseControl || !revisionControl) return null;
-
-      const release = releaseControl.value as string;
-      const revision = revisionControl.value as string;
-
-      if (!release || !revision) return null;
-
-      const [year, month, day] = release.split('-').map(Number);
-      const expectedRevision = `${year + 1}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-
-      let errors: any = null;
-      if (revision < release) {
-        errors = { ...errors, beforeRelease: true };
-      }
-
-      if (revision !== expectedRevision) {
-        errors = { ...errors, notOneYearAfter: true };
-      }
-
-      revisionControl.setErrors(errors);
-
-      return null;
-    };
   }
   
   get hasError() {

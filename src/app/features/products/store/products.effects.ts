@@ -65,4 +65,26 @@ export class ProductsEffects {
       )
     )
   );
+
+  verifyAndCreateProduct$ = createEffect(() => 
+    this.actions$.pipe(
+      ofType(ProductsActions.verifyAndCreateProduct),
+      switchMap(action => 
+        this.productsService.verifyProductExists(action.product.id).pipe(
+          switchMap(exists => {
+            if (exists) {
+              return of(ProductsActions.createProductFailure({ 
+                error: { message: 'El ID ya existe', code: 'DUPLICATE_ID' }
+              }));
+            }
+            return this.productsService.createProduct(action.product).pipe(
+              map(product => ProductsActions.createProductSuccess({ product })),
+              catchError(error => of(ProductsActions.createProductFailure({ error })))
+            );
+          }),
+          catchError(error => of(ProductsActions.createProductFailure({ error })))
+        )
+      )
+    )
+  );
 }

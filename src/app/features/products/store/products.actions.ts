@@ -72,3 +72,8 @@ export const setSearchTerm = createAction(
   '[Product List] Set Search Term',
   props<{ searchTerm: string }>()
 );
+
+export const verifyAndCreateProduct = createAction(
+  '[Product Form] Verify And Create Product',
+  props<{ product: Product }>()
+);

@@ -2,12 +2,16 @@ import { Component, Input, Output, EventEmitter, HostListener, OnInit, OnDestroy
 import { Store } from '@ngrx/store';
 import { Router } from '@angular/router';
 import { Actions, ofType } from '@ngrx/effects';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, takeUntil, timer } from 'rxjs';
+
 import { Product } from '../../models/product.model';
 import * as ProductsSelectors from '../../store/products.selectors';
 import * as ProductsActions from '../../store/products.actions';
 
 import { TEXTS } from 'src/app/core/config/texts';
+import { PAGINATION_CONFIG } from 'src/app/constants/pagination.constants';
+import { TIMING_CONFIG } from 'src/app/constants/timing.constants';
+import { ModalService } from 'src/app/core/services/modal.service';
 
 @Component({
   selector: 'app-product-table',
@@ -16,32 +20,31 @@ import { TEXTS } from 'src/app/core/config/texts';
 })
 export class ProductTableComponent implements OnInit, OnDestroy {
   @Input() products: Product[] | null = [];
-  @Input() pageSize: number | null = 5;
+  @Input() pageSize: number | null = PAGINATION_CONFIG.DEFAULT_PAGE_SIZE;
   @Input() currentPage: number | null = 1;
   @Input() totalPages: number | null = 1;
 
   @Output() pageSizeChange = new EventEmitter<number>();
   @Output() pageChanged = new EventEmitter<number>();
 
-  PAGINATION_OPTIONS = [5, 10, 20];
+  PAGINATION_OPTIONS = PAGINATION_CONFIG.PAGE_SIZE_OPTIONS;
   texts = TEXTS;
+  modal$ = this.modalService.modal$;
 
   totalProducts$ = this.store.select(ProductsSelectors.selectTotalProducts);
   
   openedDropdownId: string | null = null;
   dropdownAbove: boolean = false;
   showDeleteModal: boolean = false;
-  showSuccessModal: boolean = false;
-  showErrorModal: boolean = false;
-  errorMessage = '';
   selectedProduct: Product | null = null;
+  imageLoadError = new Set<string>();
   private destroy$ = new Subject<void>();
   
   constructor(
     private store: Store, 
     private router: Router,
     private actions$: Actions,
-    private cdr: ChangeDetectorRef
+    private modalService: ModalService
   ) {}
 
   ngOnInit(): void {
@@ -59,27 +62,25 @@ export class ProductTableComponent implements OnInit, OnDestroy {
       ofType(ProductsActions.deleteProductSuccess),
       takeUntil(this.destroy$)
     ).subscribe(() => {
-      setTimeout(() => {
-        this.showSuccessModal = true;
-        this.cdr.detectChanges();
-        setTimeout(() => {
-          this.showSuccessModal = false;
-        }, 3000);
-      }, 300);
+      setTimeout(() => this.successHandler());
     });
+  }
+
+  private successHandler(): void {
+    this.modalService.showSuccess(this.texts.modals.success.productDeleted);
+    timer(TIMING_CONFIG.MODAL_DELAY_MS).subscribe(() =>  this.router.navigate(['/']));
   }
 
   listenToErrors(): void {
     this.actions$.pipe(
       ofType(ProductsActions.deleteProductFailure),
       takeUntil(this.destroy$)
-    ).subscribe((action: any) => {
-      this.errorMessage = action.error?.message || this.texts.modals.error.deleteError;
-      this.showErrorModal = true;
-      setTimeout(() => {
-        this.showErrorModal = false;
-      }, 3000);
-    });
+    ).subscribe((action: any) => this.errorHandler(action));
+  }
+
+  private errorHandler(action: any): void {
+    const message = action.error?.message || this.texts.modals.error.deleteError;
+    this.modalService.showError(message);
   }
 
   toggleDropdown(productId: string, event: Event, index: number, total: number) {
@@ -176,5 +177,17 @@ export class ProductTableComponent implements OnInit, OnDestroy {
 
   onCancelDelete() {
     this.showDeleteModal = false;
+  }
+
+  onImageError(productId: string): void {
+    this.imageLoadError.add(productId);
+  }
+  
+  hasImageError(productId: string): boolean {
+    return this.imageLoadError.has(productId);
+  }
+
+  trackByProductId(index: number, product: Product): string {
+    return product.id;
   }
 }

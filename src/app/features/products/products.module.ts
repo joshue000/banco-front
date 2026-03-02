@@ -8,6 +8,7 @@ import { ProductListPageComponent } from './pages/product-list-pages/product-lis
 import { ProductTableComponent } from './components/product-table/product-table.component';
 import { ProductFormComponent } from './components/product-form/product-form.component';
 import { SharedModule } from 'src/app/shared/shared.module';
+import { ProductsRoutingModule } from './products-routing.module';
 
 import { productsReducer } from './store/products.reducer';
 import { ProductsEffects } from './store/products.effects';
@@ -21,10 +22,10 @@ import { ProductsEffects } from './store/products.effects';
   imports: [
     CommonModule,
     SharedModule,
+    ProductsRoutingModule,
     StoreModule.forFeature('products', productsReducer),
     EffectsModule.forFeature([ProductsEffects]),
-    ReactiveFormsModule,
-    SharedModule
+    ReactiveFormsModule
   ],
   exports: [
     ProductListPageComponent,

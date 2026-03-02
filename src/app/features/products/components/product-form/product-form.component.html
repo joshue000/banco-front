@@ -90,17 +90,9 @@
 </div>
 
 <app-modal
-  *ngIf="showSuccessModal"
-  [title]="texts.modals.success.title"
-  [message]="texts.modals.success.changesSaved"
-  [showConfirmButton]="false"
-  [showCancelButton]="false">
-</app-modal>
-
-<app-modal
-  *ngIf="showErrorModal"
-  [title]="texts.modals.error.title"
-  [message]="errorMessage"
+  *ngIf="modal$ | async as modal"
+  [title]="modal.type === 'success' ? texts.modals.success.title : texts.modals.error.title"
+  [message]="modal.message"
   [showConfirmButton]="false"
   [showCancelButton]="false">
 </app-modal>

@@ -1,0 +1,5 @@
+export const TIMING_CONFIG = {
+  MIN_LOADING_DISPLAY_MS: 200,
+  MODAL_DISPLAY_MS: 3000,
+  MODAL_DELAY_MS: 300
+} as const;

@@ -7,7 +7,6 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { ProductsModule } from './features/products/products.module';
 import { SharedModule } from './shared/shared.module';
 import { LoadingInterceptor } from './core/interceptors/loading.interceptor';
 
@@ -18,7 +17,6 @@ import { LoadingInterceptor } from './core/interceptors/loading.interceptor';
   imports: [
     BrowserModule,
     AppRoutingModule,
-    ProductsModule,
     HttpClientModule,              
     StoreModule.forRoot({}, {}),
     EffectsModule.forRoot([]),

@@ -13,9 +13,15 @@
       </thead>
 
       <tbody>
-        <tr *ngFor="let product of products; let i = index">
+        <tr *ngFor="let product of products; let i = index;  trackBy: trackByProductId">
           <td>
-            <div class="avatar">
+            <img 
+              *ngIf="product?.logo && !hasImageError(product.id)" 
+              [src]="product.logo" 
+              [alt]="product.name" 
+              class="avatar-img"
+              (error)="onImageError(product.id)" />
+            <div *ngIf="!product?.logo || hasImageError(product.id)" class="avatar">
               {{ product?.name?.charAt(0)?.toUpperCase() }}
             </div>
           </td>
@@ -108,17 +114,9 @@
 </app-modal>
 
 <app-modal
-  *ngIf="showSuccessModal"
-  [title]="texts.modals.success.title"
-  [message]="texts.modals.success.productDeleted"
-  [showConfirmButton]="false"
-  [showCancelButton]="false">
-</app-modal>
-
-<app-modal
-  *ngIf="showErrorModal"
-  [title]="texts.modals.error.title"
-  [message]="errorMessage"
+  *ngIf="modal$ | async as modal"
+  [title]="modal.type === 'success' ? texts.modals.success.title : texts.modals.error.title"
+  [message]="modal.message"
   [showConfirmButton]="false"
   [showCancelButton]="false">
 </app-modal>

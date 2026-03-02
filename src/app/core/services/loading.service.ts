@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, timer } from 'rxjs';
 
+import { TIMING_CONFIG } from 'src/app/constants/timing.constants';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -8,7 +10,7 @@ export class LoadingService {
   private loadingSubject = new BehaviorSubject<boolean>(false);
   loading$: Observable<boolean> = this.loadingSubject.asObservable();
 
-  private MIN_DISPLAY_MS = 200;
+  private MIN_DISPLAY_MS = TIMING_CONFIG.MIN_LOADING_DISPLAY_MS;
   private showTimestamp: number | null = null;
 
   show() {
