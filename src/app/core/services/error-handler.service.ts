@@ -3,6 +3,8 @@ import { Injectable } from '@angular/core';
 
 import { AppError } from 'src/app/features/products/models/error.model';
 
+// [DP-SINGLETON] Singleton Pattern - Single instance service
+// [DP-STRATEGY] Strategy Pattern - Handles different error types with specific strategies
 @Injectable({ providedIn: 'root' })
 export class ErrorHandlerService {
   handleHttpError(error: HttpErrorResponse): AppError {

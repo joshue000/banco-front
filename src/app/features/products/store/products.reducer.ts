@@ -2,6 +2,8 @@ import { createReducer, on } from '@ngrx/store';
 import * as ProductsActions from './products.actions';
 import { initialState } from './products.state';
 
+// [DP-REDUCER] Reducer Pattern - Pure function that produces new state based on actions
+// [DP-IMMUTABLE] Immutability Pattern - Always returns new state objects
 export const productsReducer = createReducer(
   initialState,
 

@@ -1,6 +1,8 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { ProductsState } from './products.state';
 
+// [DP-SELECTOR] Selector Pattern - Memoized state selectors for efficient state queries
+// [DP-COMPOSITE] Composite Pattern - Selectors compose other selectors
 export const selectProductsState = createFeatureSelector<ProductsState>('products');
 
 export const selectProducts = createSelector(

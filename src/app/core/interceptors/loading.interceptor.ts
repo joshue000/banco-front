@@ -3,6 +3,7 @@ import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent } from '@angular/c
 import { Observable, finalize, delay } from 'rxjs';
 import { LoadingService } from '../services/loading.service';
 
+// [DP-INTERCEPTOR] Interceptor Pattern - Intercepts HTTP requests to add cross-cutting concerns
 @Injectable()
 export class LoadingInterceptor implements HttpInterceptor {
   constructor(private loadingService: LoadingService) {}

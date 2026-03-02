@@ -1,6 +1,7 @@
 import { Product } from '../models/product.model';
 import { ProductDto } from '../dto/product.dto';
 
+// [DP-MAPPER] Data Mapper Pattern - Transforms between domain models and DTOs
 export class ProductMapper {
 
   static fromDto(dto: ProductDto): Product {

@@ -1,5 +1,7 @@
 import { AbstractControl, ValidatorFn } from "@angular/forms";
 
+// [DP-STRATEGY] Strategy Pattern - Custom validation strategies
+// [DP-FACTORY] Factory Pattern - Factory methods that create validators
 export class DateValidators {
   static futureOrToday(): ValidatorFn {
     return (control: AbstractControl) => {

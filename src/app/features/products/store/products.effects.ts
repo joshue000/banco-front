@@ -6,6 +6,8 @@ import { ProductsService } from '../services/product.service';
 import * as ProductsActions from './products.actions';
 import { catchError, map, mergeMap, of, switchMap } from 'rxjs';
 
+// [DP-OBSERVER] Observer Pattern - NgRx Effects listen to actions and trigger side effects
+// [DP-COMMAND] Command Pattern - Actions represent commands that trigger effects
 @Injectable()
 export class ProductsEffects {
 

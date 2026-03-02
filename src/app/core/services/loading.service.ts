@@ -3,6 +3,8 @@ import { BehaviorSubject, Observable, timer } from 'rxjs';
 
 import { TIMING_CONFIG } from 'src/app/constants/timing.constants';
 
+// [DP-SINGLETON] Singleton Pattern - Single instance service provided at root level
+// [DP-OBSERVER] Observer Pattern - Uses RxJS BehaviorSubject for state management
 @Injectable({
   providedIn: 'root'
 })

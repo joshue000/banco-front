@@ -17,6 +17,9 @@ import { TIMING_CONFIG } from 'src/app/constants/timing.constants';
 import { VALIDATOR_CONFIG } from 'src/app/constants/validator.constants';
 import { ModalService } from 'src/app/core/services/modal.service';
 
+// [DP-OBSERVER] Observer Pattern - Subscribes to store and actions
+// [DP-PRESENTER] Presenter Pattern - Smart component managing form logic
+// [DP-FACADE] Facade Pattern - Simplifies interaction with complex form validation
 @Component({
   selector: 'app-product-form',
   templateUrl: './product-form.component.html',

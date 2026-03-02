@@ -13,6 +13,8 @@ import { PAGINATION_CONFIG } from 'src/app/constants/pagination.constants';
 import { TIMING_CONFIG } from 'src/app/constants/timing.constants';
 import { ModalService } from 'src/app/core/services/modal.service';
 
+// [DP-OBSERVER] Observer Pattern - Subscribes to store and actions
+// [DP-PRESENTER] Presenter Pattern - Smart component that manages business logic
 @Component({
   selector: 'app-product-table',
   templateUrl: './product-table.component.html',

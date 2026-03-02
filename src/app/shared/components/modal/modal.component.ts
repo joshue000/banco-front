@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
+// [DP-OBSERVER] Observer Pattern - Uses EventEmitter for parent-child communication
 @Component({
   selector: 'app-modal',
   templateUrl: './modal.component.html',

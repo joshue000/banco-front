@@ -12,6 +12,8 @@ import { Product } from '../models/product.model';
 import { ProductsResponseDto } from '../dto/products-response.dto';
 import { ProductDto } from '../dto/product.dto';
 
+// [DP-SINGLETON] Singleton Pattern - Single instance service
+// [DP-REPOSITORY] Repository Pattern - Abstracts data access layer
 @Injectable({
   providedIn: 'root'
 })

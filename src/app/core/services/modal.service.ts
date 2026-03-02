@@ -13,6 +13,8 @@ export interface ModalConfig {
   onCancel?: () => void;
 }
 
+// [DP-SINGLETON] Singleton Pattern - Single instance service provided at root level
+// [DP-OBSERVER] Observer Pattern - Uses RxJS BehaviorSubject for reactive state
 @Injectable({ providedIn: 'root' })
 export class ModalService {
   private modalSubject = new BehaviorSubject<ModalConfig | null>(null);
