@@ -1,0 +1,32 @@
+<div class="modal-overlay">
+  <div class="modal-container">
+
+    <h2 class="modal-title">{{ title }}</h2>
+
+    <p class="modal-message">
+      {{ message }}
+      <strong *ngIf="productName"> {{ productName }}</strong><span *ngIf="showConfirmButton || showCancelButton">?</span>
+    </p>
+
+    <hr class="modal-divider" />
+
+    <div class="modal-actions" *ngIf="showConfirmButton || showCancelButton">
+
+      <button
+        *ngIf="showCancelButton"
+        class="btn btn-secondary"
+        (click)="onCancel()">
+        {{ cancelText }}
+      </button>
+
+      <button
+        *ngIf="showConfirmButton"
+        class="btn btn-confirm"
+        (click)="onConfirm()">
+        {{ confirmText }}
+      </button>
+
+    </div>
+
+  </div>
+</div>

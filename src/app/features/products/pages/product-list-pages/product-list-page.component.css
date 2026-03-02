@@ -1,0 +1,47 @@
+.container {
+  margin: 40px auto;
+  padding: 0 100px;
+}
+
+.add-product-btn {
+  background-color: #FACC15;
+  color: #000000; 
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+.add-product-btn:hover {
+  background-color: #EAB308; 
+  transform: translateY(-1px);
+}
+
+.search-add-wrapper {
+  display: flex;
+  align-items: center; 
+  gap: 16px;
+  margin-bottom: 24px; 
+
+}
+
+.search-add-wrapper app-search-bar {
+  flex: 1;
+}
+
+
+.skeleton-card {
+  height: 120px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 37%, #f0f0f0 63%);
+  background-size: 400% 100%;
+  animation: skeleton-loading 1.4s ease infinite;
+}
+
+@keyframes skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

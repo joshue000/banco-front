@@ -1,0 +1,124 @@
+<div class="table-container">
+  <div class="table-wrapper">
+    <table>
+      <thead class="table-header">
+        <tr>
+          <th>{{ texts.table.columns.logo }}</th>
+          <th>{{ texts.table.columns.name }}</th>
+          <th>{{ texts.table.columns.description }}</th>
+          <th>{{ texts.table.columns.releaseDate }}</th>
+          <th>{{ texts.table.columns.revisionDate }}</th>
+          <th></th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngFor="let product of products; let i = index">
+          <td>
+            <div class="avatar">
+              {{ product?.name?.charAt(0)?.toUpperCase() }}
+            </div>
+          </td>
+          <td>{{ product?.name }}</td>
+          <td>{{ product?.description }}</td>
+          <td>{{ product?.releaseDate }}</td>
+          <td>{{ product?.revisionDate }}</td>
+          <td>
+            <div 
+              class="dropdown-container" 
+              (click)="toggleDropdown(product.id, $event, i, products?.length ?? 0)"
+              [class.dropdown-above]="isDropdownAbove(product.id)" 
+              tabindex="0"
+            >
+              <img src="assets/images/dots.png" alt="Actions" class="logo-img" />
+              
+              <ul class="dropdown-menu" [class.show]="openedDropdownId === product.id">
+                <li (click)="onEdit(product, $event)">{{ texts.dropdown.edit }}</li>
+                <li (click)="onDelete(product, $event)">{{ texts.dropdown.delete }}</li>
+              </ul>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-footer">
+    <div class="footer-left">
+      <span>{{ totalProducts$ | async }} {{ texts.table.results }}</span>
+    </div>
+    
+    <div class="footer-center" *ngIf="totalPages && totalPages > 1">
+
+    <a
+      class="page-link"
+      [class.disabled]="isFirstPage"
+      (click)="goToPrevious()">
+      <span class="full-text">{{ texts.table.previous }}</span>
+      <span class="icon-only">&lt;</span>
+    </a>
+
+    <ng-container *ngFor="let page of visiblePages">
+
+      <a
+        *ngIf="page !== 'dots'"
+        class="page-link"
+        [class.active]="page === currentPage"
+        (click)="onPageChange(page)">
+        {{ page }}
+      </a>
+
+      <span *ngIf="page === 'dots'" class="dots">{{ texts.table.dots }}</span>
+
+    </ng-container>
+
+    <a
+      class="page-link"
+      [class.disabled]="isLastPage"
+      (click)="goToNext()">
+      <span class="full-text">{{ texts.table.next }}</span>
+      <span class="icon-only">&gt;</span>
+    </a>
+
+  </div>
+    
+    <div class="footer-right">
+      <select
+      [value]="pageSize"
+      (change)="onPageSizeChange($event)">
+        <option *ngFor="let option of PAGINATION_OPTIONS" [value]="option">
+          {{ option }}
+        </option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<app-modal
+  *ngIf="showDeleteModal"
+  [title]="texts.modals.delete.title"
+  [message]="texts.modals.delete.message"
+  [productName]="selectedProduct?.name"
+  [showConfirmButton]="true"
+  [showCancelButton]="true"
+  [confirmText]="texts.modals.delete.confirmText"
+  [cancelText]="texts.modals.delete.cancelText"
+  (confirm)="onConfirmDelete()"
+  (cancel)="onCancelDelete()">
+</app-modal>
+
+<app-modal
+  *ngIf="showSuccessModal"
+  [title]="texts.modals.success.title"
+  [message]="texts.modals.success.productDeleted"
+  [showConfirmButton]="false"
+  [showCancelButton]="false">
+</app-modal>
+
+<app-modal
+  *ngIf="showErrorModal"
+  [title]="texts.modals.error.title"
+  [message]="errorMessage"
+  [showConfirmButton]="false"
+  [showCancelButton]="false">
+</app-modal>

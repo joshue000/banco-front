@@ -1,0 +1,30 @@
+<div class="container">
+
+  
+  <div class="search-add-wrapper">
+    <app-search-bar (searchChange)="onSearchChange($event)"></app-search-bar>
+    <button class="add-product-btn" (click)="goToProductForm()">
+      Agregar
+    </button>
+  </div>
+  
+  <div *ngIf="!(products$ | async)">
+    <div class="skeleton-card" *ngFor="let i of [1,2,3,4]"></div>
+  </div>
+
+  <ng-container *ngIf="products$ | async as products">
+    <app-product-table 
+      [products]="products$ | async"
+      [pageSize]="pageSize$ | async"
+      [currentPage]="currentPage$ | async"
+      [totalPages]="totalPages$ | async"
+      (pageSizeChange)="changePageSize($event)"
+      (pageChanged)="changePage($event)"
+    ></app-product-table>
+  </ng-container>
+
+  <div *ngIf="loading$ | async">
+    {{ texts.loading.message }}
+  </div>
+
+</div>

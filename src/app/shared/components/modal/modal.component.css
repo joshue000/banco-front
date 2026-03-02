@@ -1,0 +1,87 @@
+
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+.modal-container {
+  background: #ffffff;
+  border-radius: 12px;
+  min-width: 460px;
+  max-width: 520px;
+  padding: 40px 0 0 0; /* quitamos padding lateral para que hr sea full */
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  padding: 0 40px;
+  color: #111827;
+}
+
+.modal-message {
+  font-size: 16px;
+  color: #374151;
+  margin-bottom: 32px;
+  padding: 0 40px;
+}
+
+/* HR ahora ocupa todo el ancho */
+.modal-divider {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 0;
+  width: 100%;
+}
+
+/* Sección botones */
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 40px;
+  padding: 30px 40px 40px 40px;
+}
+
+/* Base botón */
+.btn {
+  min-width: 160px; /* más ancho */
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 15px;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s ease;
+}
+
+/* Confirmar amarillo fuerte */
+.btn-confirm {
+  background-color: #facc15; /* amarillo fuerte */
+  color: #111827;
+  font-weight: 600;
+}
+
+.btn-confirm:hover {
+  background-color: #eab308;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

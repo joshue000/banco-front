@@ -1,0 +1,106 @@
+<div class="form-wrapper">
+  <div class="btn-container">
+    <button class="btn-back" (click)="onGoBack()">
+      {{ texts.form.buttons.getBack }}
+    </button>
+  </div>
+  
+  <div class="form-container">
+  
+    <h2>{{ texts.form.title }}</h2>
+    <hr />
+  
+    <form [formGroup]="productForm" (ngSubmit)="onSubmit()">
+  
+      <div class="form-grid">
+  
+        <!-- ID -->
+        <div class="form-group">
+          <label>{{ texts.form.fields.id }}</label>
+          <input 
+            type="text" 
+            formControlName="id" 
+            [class.input-error]="hasError('id')"
+          />
+          <small *ngIf="hasError('id')">
+            {{ texts.form.error.id }}
+          </small>
+        </div>
+  
+        <!-- Nombre -->
+        <div class="form-group">
+          <label>{{ texts.form.fields.name }}</label>
+          <input type="text" formControlName="name" [class.input-error]="hasError('name')" />
+          <small *ngIf="hasError('name')">
+            {{ texts.form.error.name }}
+          </small>
+        </div>
+  
+        <!-- Descripción -->
+        <div class="form-group">
+          <label>{{ texts.form.fields.description }}</label>
+          <input type="text" formControlName="description" [class.input-error]="hasError('description')" />
+          <small *ngIf="hasError('description')">
+            {{ texts.form.error.description }}
+          </small>
+        </div>
+  
+        <!-- Logo -->
+        <div class="form-group">
+          <label>{{ texts.form.fields.logo }}</label>
+          <input type="text" formControlName="logo" [class.input-error]="hasError('logo')" />
+          <small *ngIf="hasError('logo')">
+            {{ texts.form.error.required }}
+          </small>
+        </div>
+  
+        <!-- Fecha Liberación -->
+        <div class="form-group">
+          <label>{{ texts.form.fields.releaseDate }}</label>
+          <input type="date" formControlName="releaseDate" [class.input-error]="hasError('releaseDate')" />
+          <small *ngIf="hasError('releaseDate')">
+            {{ texts.form.error.invalidReleaseDate }}
+          </small>
+        </div>
+  
+        <!-- Fecha Revisión -->
+        <div class="form-group">
+          <label>{{ texts.form.fields.revisionDate }}</label>
+          <input type="date" formControlName="revisionDate" [class.input-error]="hasError('revisionDate')" />
+          <small *ngIf="hasError('revisionDate')">
+            {{ texts.form.error.invalidRevisionDate }}
+          </small>
+        </div>
+  
+      </div>
+  
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="onReset()">
+          {{ texts.form.buttons.cancel }}
+        </button>
+  
+        <button type="submit" class="btn-primary" [disabled]="productForm.invalid || (loading$ | async)">
+          {{ texts.form.buttons.submit }}
+        </button>
+      </div>
+  
+    </form>
+  
+  </div>
+</div>
+
+<app-modal
+  *ngIf="showSuccessModal"
+  [title]="texts.modals.success.title"
+  [message]="texts.modals.success.changesSaved"
+  [showConfirmButton]="false"
+  [showCancelButton]="false">
+</app-modal>
+
+<app-modal
+  *ngIf="showErrorModal"
+  [title]="texts.modals.error.title"
+  [message]="errorMessage"
+  [showConfirmButton]="false"
+  [showCancelButton]="false">
+</app-modal>
