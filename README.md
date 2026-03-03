@@ -2,6 +2,10 @@
 
 A modern Angular application built for managing financial products, developed as a technical challenge for a banking institution. This application demonstrates enterprise-level architecture, best practices, and comprehensive testing strategies.
 
+## Live demo
+
+Visit here: http://3.147.36.68:8080/
+
 ---
 
 ## Quick Start
